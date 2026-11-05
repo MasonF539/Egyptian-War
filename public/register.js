@@ -7,7 +7,7 @@
   const assetRoot = "/games/egyptian-war/assets/audio";
   audio.registerMusicScene(
     "egyptian-war",
-    `${assetRoot}/music/egyptian-war.mp3`
+    `${assetRoot}/music/background-music.mp3`
   );
   audio.registerEffect("card-play", {
     source: `${assetRoot}/effects/card-play.mp3`,

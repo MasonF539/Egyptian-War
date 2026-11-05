@@ -217,3 +217,5 @@ The felt includes one broad, softly feathered cross-hatched shading field,
 using low-contrast 1px strokes at 9px spacing without blur. It follows oval
 and rectangular tables beneath seats, cards, labels, and the inset frame.
 Simple table detail disables the hatching along with the speckle texture.
+
+Background music is stored as `public/assets/audio/music/background-music.mp3`. The scene identifier remains the game ID; the filename can be shared across games because each package has its own asset directory.

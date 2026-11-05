@@ -26,7 +26,7 @@ test("registers Egyptian War music and action effects with GameHub", () => {
 
   assert.deepEqual(musicScenes, [{
     name: "egyptian-war",
-    source: "/games/egyptian-war/assets/audio/music/egyptian-war.mp3"
+    source: "/games/egyptian-war/assets/audio/music/background-music.mp3"
   }]);
   assert.deepEqual(
     effects.map(({ name, category }) => ({ name, category })),
