@@ -7,7 +7,7 @@ const { JSDOM } = require("jsdom");
 const gameDirectory = path.resolve(__dirname, "..");
 const storageKey = "egyptian-war:layout";
 
-function mountClient({ narrow = false, shortLandscape = false, saved, blockedStorage = false, input, display, host = false, actions = {}, resetScoreboard = async () => ({ success: true }) } = {}) {
+function mountClient({ narrow = false, shortLandscape = false, saved, blockedStorage = false, input, display, host = false, actions = {} } = {}) {
   const dom = new JSDOM(readFileSync(path.join(gameDirectory, "public/template.html"), "utf8"), {
     url: "http://localhost", runScripts: "outside-only"
   });
@@ -18,26 +18,17 @@ function mountClient({ narrow = false, shortLandscape = false, saved, blockedSto
     Object.defineProperty(window, "localStorage", { get() { throw new Error("Storage disabled"); } });
   }
   let gameModule;
-  let resetHandler;
-  const resetButton = window.document.getElementById("egyptian-war-reset-scores");
-  const addResetListener = resetButton.addEventListener.bind(resetButton);
-  resetButton.addEventListener = (type, handler, ...options) => {
-    if (type === "click") resetHandler = handler;
-    addResetListener(type, handler, ...options);
-  };
   window.GameHubRegisterGameClientModule = (_id, module) => { gameModule = module; };
   window.eval(readFileSync(path.join(gameDirectory, "public/client.js"), "utf8"));
   const instance = gameModule.mount({
     root: window.document.body, input, display,
     memberId: "me", get isHost() { return host; }, role: "player",
-    resetScoreboard,
     launchData: { settings: {}, chatEnabled: true },
     audio: { setScene() {}, playEffect() {} },
     ...actions
   });
   return {
     window, instance,
-    resetScores: () => resetHandler(),
     setHost(value) { host = value; },
     el: (id) => window.document.getElementById(id),
     saved: () => window.localStorage.getItem(storageKey),
@@ -233,36 +224,25 @@ test("scoreboard tab, reconnect countdowns and live host controls remain usable"
       columns: [{ key: "wins", label: "Wins" }], rows: [{ name: "<img src=x>", avatar: "G", values: { wins: 2 } }]
     } });
     view.el("show-game-scoreboard").click();
-    assert.equal(view.el("egyptian-war-scoreboard").hidden, false);
-    assert.equal(view.el("egyptian-war-chat").hidden, true);
+    assert.equal(view.el("egyptian-war-scoreboard").open, true);
+    assert.equal(view.el("egyptian-war-chat").hidden, false);
     assert.equal(view.el("egyptian-war-score-table").querySelector("img"), null);
     assert.match(view.el("egyptian-war-score-table").textContent, /2/);
-    view.el("show-game-scoreboard").dispatchEvent(new view.window.KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    view.el("show-game-chat").dispatchEvent(new view.window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
     assert.equal(view.el("show-game-spectators").getAttribute("aria-selected"), "true");
     view.el("show-game-spectators").dispatchEvent(new view.window.KeyboardEvent("keydown", { key: "End", bubbles: true }));
-    assert.equal(view.el("show-game-scoreboard").getAttribute("aria-selected"), "true");
+    assert.equal(view.el("show-game-spectators").getAttribute("aria-selected"), "true");
+    assert.equal(view.el("show-game-scoreboard").getAttribute("role"), null);
     view.setHost(true);
     view.instance.receivePlatformEvent({ type: "host-changed", payload: { isHost: true } });
     assert.equal(view.el("egyptian-war-host-controls").classList.contains("d-none"), false);
-    assert.equal(view.el("egyptian-war-reset-scores").hidden, false);
     assert.ok(view.el("egyptian-war-players").querySelector("button"));
     view.setHost(false);
     view.instance.receivePlatformEvent({ type: "host-changed", payload: { isHost: false } });
     assert.equal(view.el("egyptian-war-players").querySelector("button"), null);
-    assert.equal(view.el("egyptian-war-reset-scores").hidden, true);
   } finally { view.close(); }
 });
 
-
-test("a failed reset reply after unmount does not notify through a destroyed context", async () => {
-  let finishReset;
-  const view = mountClient({ host: true, resetScoreboard: () => new Promise(resolve => { finishReset = resolve; }) });
-  const pending = view.resetScores();
-  view.instance.destroy();
-  finishReset({ success: false, message: "Room closed" });
-  try { await assert.doesNotReject(pending); }
-  finally { view.window.close(); }
-});
 
 
 test("eight seats use flat rectangle edges in clockwise order and retain equal oval angles", () => {
@@ -505,4 +485,28 @@ test("one timer animation spans the remaining turn and is replaced on pause or r
     view.instance.destroy();
     assert.equal(animations[5].cancelled, true);
   } finally { view.close(); }
+});
+
+
+test("scoreboard shortcut opens a separate modal without expanding the minimized panel", () => {
+  const view = mountClient({ narrow: true });
+  try {
+    view.instance.receivePlatformEvent({ type: "scoreboard", payload: { columns: [{ key: "wins", label: "Wins" }], rows: [{ name: "Me", avatar: "M", values: { wins: 1 }, isConnected: true, isPresent: true, pingMs: 31 }] } });
+    view.instance.showScoreboard(); assert.equal(view.el("egyptian-war-scoreboard").open, true);
+    assert.equal(view.el("egyptian-war-side-panel").hidden, true);
+    view.instance.showScoreboard(); assert.equal(view.el("egyptian-war-scoreboard").open, false);
+    view.instance.showScoreboard();
+    assert.equal(view.el("egyptian-war-score-table").querySelector("th:last-child").textContent, "Ping");
+    assert.equal(view.el("egyptian-war-score-table").querySelector("td:last-child").textContent, "31 ms");
+  } finally { view.close(); }
+});
+
+
+test("scoreboard has no manual reset and closes on unmount", () => {
+  const view = mountClient({ host: true });
+  try {
+    view.instance.showScoreboard();
+    assert.equal(view.el("egyptian-war-reset-scores"), null);
+    view.instance.destroy(); assert.equal(view.el("egyptian-war-scoreboard").open, false);
+  } finally { view.window.close(); }
 });

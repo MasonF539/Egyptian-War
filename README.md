@@ -65,10 +65,10 @@ are published, GameHub installs an exact Egyptian War version and enables it
 through `gamehub.config.json`. GameHub's `npm run verify:packages` command
 currently verifies that both packed artifacts work without monorepo source.
 
-The side panel's Scoreboard tab shows room wins, successful slaps and false
-slaps. Totals are held by GameHub only for the room lifetime and persist across
-restarts and reconnects. Hosts can reset them. Slap explanations identify the
-matched rule after resolution, or explain the penalty for a false slap. The
+The side panel's Scoreboard button opens a modal showing wins, successful slaps,
+false slaps, and ping. GameHub holds these totals in memory through reconnects
+and resets them at each new match start. Slap explanations identify the matched
+rule after resolution, or explain the penalty for a false slap. The
 fixed status line shows offline auto-play deadlines and the current pause state.
 
 ## Slap rules and penalties

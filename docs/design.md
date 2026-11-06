@@ -117,17 +117,16 @@ autoplay have separate deadlines.
 The scoreboard tracks wins, successful slaps, and false slaps. Losing a valid slap
 race, or having an attempt ignored or rejected, does not count as a false slap.
 Rows sort by wins, then successful slaps, then fewer false slaps, then player name.
-Totals continue across matches and reconnects in the same room, and clear when
-the room closes or the server stops.
+Totals update during the match, survive reconnects, and reset when a new game
+starts. There is no manual reset.
 
-Scoreboard access is inside this game's side panel, alongside Chat and Spectators.
-The Room Totals header has a host-only Reset totals button at its top right.
-Resetting requires confirmation; cancelling preserves the totals.
+The Scoreboard button beside Chat and Spectators opens a separate modal, as does
+the general Tab shortcut. Ping is shown in its rightmost column.
 
 Players and spectators share room chat. The panel supports medium, expanded,
 and minimized modes, remembers its size, and uses a dark side extension for
-expand/minimize controls. Chat, Spectators, and Scoreboard tabs have equal
-widths and keyboard navigation. The spectator list shows who is watching and
+expand/minimize controls. Chat and Spectators have keyboard-navigable tabs; the Scoreboard button opens
+its own modal. The spectator list shows who is watching and
 their connection status.
 
 ## Current layout and controls

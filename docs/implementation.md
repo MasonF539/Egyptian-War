@@ -55,12 +55,11 @@ GameHub awards wins on completion. Losing contenders in a valid slap race and
 ignored or rejected attempts do not count as false slaps. Rows sort by wins,
 then successful slaps, then fewer false slaps, then player name.
 
-The browser calls the optional `context.resetScoreboard` service. Asynchronous
-play, slap, pause, kick, chat, and score-reset handlers capture their mount context
-and ignore replies after that context has been destroyed or replaced. A successful
-chat reply clears the draft only if the user has not changed it while waiting.
-Score-reset confirmation and cancellation belong to the platform service
-described in GameHub's architecture guide.
+GameHub resets the scoreboard at each new match start and broadcasts live
+statistic changes. Reconnects preserve the current match's totals. There is no
+manual reset service or button. Asynchronous play, slap, pause, kick and chat
+handlers ignore replies after their mount context is destroyed or replaced.
+A successful chat reply clears only an unchanged draft.
 
 ## Timing and verification reference
 
@@ -219,3 +218,7 @@ and rectangular tables beneath seats, cards, labels, and the inset frame.
 Simple table detail disables the hatching along with the speckle texture.
 
 Background music is stored as `public/assets/audio/music/background-music.mp3`. The scene identifier remains the game ID; the filename can be shared across games because each package has its own asset directory.
+
+The general Scoreboard shortcut defaults to Tab and opens the game-owned scoreboard. Press it again to close the scoreboard. Shift+Tab navigates scoreboard controls and Escape closes it; other dialogs, typing fields and menus keep normal Tab navigation. The former inline ping indicator is removed; ping appears in the scoreboard only, using server-measured round-trip time; absent players show Offline or Left instead of stale numbers.
+
+Egyptian War opens its scoreboard in a native modal overlay. The communication panel retains only Chat and Spectators as tab pages; Scoreboard is a plain button that opens the same modal as the general shortcut, without expanding or resizing the panel. Close/Escape restore focus; unmount closes the dialog.

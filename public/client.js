@@ -377,6 +377,7 @@ function fitEgyptianWarTableContent() {
 
 /** Cancels game presentation timers and observers and clears transient visuals. */
 function destroyEgyptianWarGame() {
+  closeEgyptianWarScoreboard();
   tableLayoutObserver?.disconnect();
   tableLayoutObserver = null;
   egyptianWarArena.removeEventListener("transitionend", fitEgyptianWarTableContent);
@@ -396,13 +397,12 @@ function destroyEgyptianWarGame() {
   egyptianWarHostControls.classList.add("d-none");
 }
 
-/** Selects the chat, spectators, or scoreboard view in the game panel. */
+/** Selects chat or spectators without changing the separate scoreboard dialog. */
 function showEgyptianWarSidePanel(panel) {
   if (panel === "chat" && showGameChatButton.disabled) panel = "spectators";
   for (const [name, button, content] of [
     ["chat", showGameChatButton, egyptianWarChat],
-    ["spectators", showGameSpectatorsButton, egyptianWarSpectators],
-    ["scoreboard", findEgyptianWarElement("#show-game-scoreboard"), findEgyptianWarElement("#egyptian-war-scoreboard")]
+    ["spectators", showGameSpectatorsButton, egyptianWarSpectators]
   ]) {
     const active = panel === name;
     content.hidden = !active;
@@ -1413,26 +1413,50 @@ function renderOfflineStatus() {
   const label = findEgyptianWarElement("#egyptian-war-offline-status");
   if (label.textContent !== text) { label.textContent = text; label.title = text; }
 }
+/** Returns focus to the score button or original control after modal dismissal. */
+let scoreboardReturnFocus = null;
+/** Opens the scoreboard without resizing, expanding or switching the communication panel. */
+function openEgyptianWarScoreboard() {
+  if (!currentContext) return false;
+  const dialog = findEgyptianWarElement("#egyptian-war-scoreboard");
+  if (!dialog.open) {
+    scoreboardReturnFocus = document.activeElement;
+    if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
+    findEgyptianWarElement("#egyptian-war-scoreboard-title").focus();
+  }
+  return true;
+}
+/** Closes only the scoreboard; the game clock and communication panel continue unchanged. */
+function closeEgyptianWarScoreboard() {
+  const dialog = findEgyptianWarElement("#egyptian-war-scoreboard");
+  if (dialog.open) { if (dialog.close) dialog.close(); else dialog.removeAttribute("open"); }
+  restoreScoreboardFocus();
+}
+/** Restores focus for both the Close button and native Escape dismissal. */
+function restoreScoreboardFocus() { if (findEgyptianWarElement("#egyptian-war-scoreboard").open) return; if (scoreboardReturnFocus?.isConnected) scoreboardReturnFocus.focus(); scoreboardReturnFocus = null; }
 /** Rebuilds the visible room-score table using the game's scoreboard columns. */
 function renderScoreboard(scores) {
   const container = findEgyptianWarElement("#egyptian-war-score-table");
   container.replaceChildren();
   const table = document.createElement("table"); table.className = "table table-dark table-sm";
   const header = table.createTHead().insertRow();
-  for (const label of ["Player", ...scores.columns.map((column) => column.key === "slaps" ? "Slaps" : column.label)]) {
+  for (const label of ["Player", ...scores.columns.map((column) => column.key === "slaps" ? "Slaps" : column.label), "Ping"]) {
     const cell = document.createElement("th"); cell.scope = "col"; cell.textContent = label; header.appendChild(cell);
   }
   const body = table.createTBody();
   for (const row of scores.rows) {
     const tr = body.insertRow(); tr.insertCell().textContent = `${row.avatar} ${row.name}`;
     for (const column of scores.columns) tr.insertCell().textContent = String(row.values[column.key] ?? 0);
+    const pingCell = tr.insertCell();
+    if (row.isPresent !== false && row.isConnected === false) pingCell.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" role="img" aria-label="Disconnected"><title>Disconnected</title><rect x="4" y="8" width="4" height="8" rx="1"/><rect x="16" y="8" width="4" height="8" rx="1"/><path d="M1 12h3m4-2h2m-2 4h2m4-4h2m-2 4h2m4-2h3"/></svg>';
+    else pingCell.textContent = row.isPresent === false ? "Left" : Number.isFinite(row.pingMs) ? `${Math.round(row.pingMs)} ms` : "--";
   }
   container.appendChild(table);
   if (!scores.rows.length) container.appendChild(document.createTextNode("No scores yet."));
 }
 findEgyptianWarElement(".egyptian-war-side-tabs").addEventListener("keydown", (event) => {
   if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-  const buttons = [...findEgyptianWarElement(".egyptian-war-side-tabs").querySelectorAll("button:not(:disabled)")];
+  const buttons = [...findEgyptianWarElement(".egyptian-war-side-tabs").querySelectorAll('button[role="tab"]:not(:disabled)')];
   const index = buttons.indexOf(event.target);
   if (index < 0) return;
   event.preventDefault(); event.stopPropagation();
@@ -1440,13 +1464,9 @@ findEgyptianWarElement(".egyptian-war-side-tabs").addEventListener("keydown", (e
     : (index + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
   buttons[next].click(); buttons[next].focus();
 });
-findEgyptianWarElement("#show-game-scoreboard").addEventListener("click", () => showEgyptianWarSidePanel("scoreboard"));
-findEgyptianWarElement("#egyptian-war-reset-scores").addEventListener("click", async () => {
-  const context = currentContext;
-  if (!context?.isHost) return;
-  const result = await context.resetScoreboard?.();
-  if (currentContext === context && result && !result.success) context.notify(result.message);
-});
+findEgyptianWarElement("#show-game-scoreboard").addEventListener("click", openEgyptianWarScoreboard);
+findEgyptianWarElement("#close-game-scoreboard").addEventListener("click", closeEgyptianWarScoreboard);
+findEgyptianWarElement("#egyptian-war-scoreboard").addEventListener("close", restoreScoreboardFocus);
 
 const egyptianWarClientModule = {
   /** Mounts the game client with its context and subscribes its controls to platform services. */
@@ -1467,11 +1487,15 @@ const egyptianWarClientModule = {
     updateEgyptianWarKeyHints();
     applyEgyptianWarDisplay();
     offlinePlayers = []; hostRecoveryDeadline = null;
-    findEgyptianWarElement("#egyptian-war-reset-scores").hidden = !context.isHost || !context.resetScoreboard;
     showEgyptianWarGame(context.launchData);
     timerInterval = setInterval(renderEgyptianWarTurnTimer, 100);
     return {
       receiveState: renderEgyptianWarState,
+      /** Toggles the scoreboard shortcut without triggering a game action. */
+      showScoreboard() {
+        if (findEgyptianWarElement("#egyptian-war-scoreboard").open) { closeEgyptianWarScoreboard(); return true; }
+        return openEgyptianWarScoreboard();
+      },
       /** Delivers a game-specific event to the mounted client. */
       receiveEvent(event) {
         if (event.type === "notification") context.notify(event.payload?.message ?? "");
@@ -1486,7 +1510,6 @@ const egyptianWarClientModule = {
       receivePlatformEvent(event) {
         if (event.type === "host-changed") {
           egyptianWarHostControls.classList.toggle("d-none", !currentContext.isHost);
-          findEgyptianWarElement("#egyptian-war-reset-scores").hidden = !currentContext.isHost || !currentContext.resetScoreboard;
           for (const seat of egyptianWarPlayers.children) {
             const actions = seat.querySelector(".egyptian-war-disconnected-actions");
             if (actions) { tableLayoutObserver?.unobserve(actions); actions.remove(); }

@@ -6,14 +6,6 @@
           <button id="egyptian-war-pause" class="btn btn-outline-light btn-sm"
             type="button" aria-pressed="false">Pause</button>
         </div>
-        <div class="egyptian-war-connection-latency">
-          <p id="gameplay-connection-status"
-            class="server-connection-status text-bg-warning egyptian-war-connection-status">
-            Connecting to server…
-          </p>
-          <span id="network-ping" class="network-ping" aria-label="Current network ping"
-            aria-live="polite">-- ms</span>
-        </div>
       </div>
     </div>
 
@@ -37,13 +29,15 @@
 
       <aside id="egyptian-war-side-panel" class="egyptian-war-side-panel" aria-label="Game communication">
         <div class="egyptian-war-side-panel-heading">
-          <div class="egyptian-war-side-tabs" role="tablist" aria-label="Chat, spectators or scoreboard">
+          <div class="egyptian-war-side-tabs" role="group" aria-label="Game panel controls">
+            <div class="egyptian-war-panel-pages" role="tablist" aria-label="Chat or spectators">
             <button id="show-game-chat" class="btn btn-sm btn-light" type="button" role="tab"
               aria-selected="true" aria-controls="egyptian-war-chat">Chat</button>
             <button id="show-game-spectators" class="btn btn-sm btn-outline-light" type="button" role="tab"
               aria-selected="false" aria-controls="egyptian-war-spectators">Spectators</button>
-            <button id="show-game-scoreboard" class="btn btn-sm btn-outline-light" type="button" role="tab"
-              aria-selected="false" aria-controls="egyptian-war-scoreboard">Scoreboard</button>
+            </div>
+            <button id="show-game-scoreboard" class="btn btn-sm btn-outline-light" type="button" aria-haspopup="dialog"
+              aria-controls="egyptian-war-scoreboard">Scoreboard</button>
           </div>
           <div class="egyptian-war-panel-tools">
           <button id="toggle-game-side-panel" class="btn btn-sm btn-outline-light egyptian-war-side-expand"
@@ -82,14 +76,6 @@
           </form>
         </section>
 
-        <section id="egyptian-war-scoreboard" class="egyptian-war-scoreboard" role="tabpanel"
-          aria-labelledby="show-game-scoreboard" hidden>
-          <div class="egyptian-war-scoreboard-heading">
-            <p title="Totals clear when the room closes.">Room Totals</p>
-            <button id="egyptian-war-reset-scores" class="btn btn-outline-danger btn-sm" type="button" hidden>Reset totals</button>
-          </div>
-          <div id="egyptian-war-score-table" tabindex="0" role="region" aria-label="Room scores"></div>
-        </section>
 
         <section id="egyptian-war-spectators" class="egyptian-war-spectators" role="tabpanel"
           aria-labelledby="show-game-spectators" hidden>
@@ -166,4 +152,13 @@
         </div>
       </div>
     </div>
+    <dialog data-game-scoreboard id="egyptian-war-scoreboard" class="egyptian-war-scoreboard" aria-labelledby="egyptian-war-scoreboard-title">
+      <div class="egyptian-war-scoreboard-content">
+        <header class="egyptian-war-scoreboard-heading">
+          <h3 id="egyptian-war-scoreboard-title" tabindex="-1">Scoreboard</h3>
+          <button id="close-game-scoreboard" class="btn btn-sm btn-light" type="button">Close</button>
+        </header>
+        <div id="egyptian-war-score-table" tabindex="0" role="region" aria-label="Room scores"></div>
+      </div>
+    </dialog>
 </div>

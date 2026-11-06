@@ -216,11 +216,6 @@ body:has([data-game-plugin-root="egyptian-war"]:not([hidden])) #gameplay-view {
   gap: 0.4rem;
 }
 
-.network-ping {
-  font-size: 0.72rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-}
 
 .egyptian-war-host-controls {
   display: flex;
@@ -1737,21 +1732,18 @@ body:has([data-game-plugin-root="egyptian-war"]:not([hidden])) #gameplay-view {
   text-align: right;
   color: #ffe08a;
 }
-.egyptian-war-scoreboard { min-height: 0; flex: 1 1 auto; padding: 0.35rem; overflow: auto; }
-.egyptian-war-scoreboard-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.35rem;
-  min-height: 1.75rem;
-  margin-bottom: 0.25rem;
-}
-.egyptian-war-scoreboard-heading > p { font-size: 0.75rem; font-weight: 600; line-height: 1.2; margin: 0; }
-.egyptian-war-scoreboard-heading > button { flex-shrink: 0; padding: 0.2rem 0.35rem; font-size: 0.625rem; line-height: 1.2; white-space: nowrap; }
-.egyptian-war-scoreboard table { font-size: 0.7rem; margin-bottom: 0.35rem; }
-.egyptian-war-scoreboard th { font-size: 0.65rem; }
-.egyptian-war-scoreboard td:first-child { max-width: 5rem; overflow-wrap: anywhere; }
-.egyptian-war-scoreboard[hidden] { display: none; }
+.egyptian-war-panel-pages { grid-column: span 2; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: inherit; }
+.egyptian-war-scoreboard { padding: 0; width: min(94vw,960px); max-width: none; max-height: 84dvh; color: #edf3f9; background: #15232e; border: 1px solid #7f9aad; border-radius: 12px; }
+.egyptian-war-scoreboard[open] { display: flex; }
+.egyptian-war-scoreboard::backdrop { background: #000a; }
+.egyptian-war-scoreboard-content { display: flex; flex-direction: column; min-height: 0; width: 100%; max-height: calc(84dvh - 2px); padding: clamp(12px,2vmin,20px); gap: 12px; }
+.egyptian-war-scoreboard-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.egyptian-war-scoreboard-heading h3 { margin: 0; font-size: clamp(18px,2.5vmin,24px); }
+.egyptian-war-scoreboard-actions { display: flex; gap: .5rem; flex-shrink: 0; }
+#egyptian-war-score-table { min-height: 0; overflow: auto; }
+.egyptian-war-scoreboard table { margin-bottom: 0; font-size: clamp(12px,1.5vmin,16px); }
+.egyptian-war-scoreboard :is(th,td) { padding: .5rem; white-space: nowrap; }
+
 .egyptian-war-side-tabs .btn { font-size: clamp(0.6rem, 1.1vw, 0.8rem); padding-inline: 0.3rem; }
 #egyptian-war-score-table { overflow-x: auto; }
 
@@ -1927,3 +1919,5 @@ body:has([data-game-plugin-root="egyptian-war"]:not([hidden])) #gameplay-view {
 [data-table-detail="simple"] .egyptian-war-felt-hatching {
   display: none;
 }
+
+.egyptian-war-scoreboard :is(th,td):last-child { text-align: right; white-space: nowrap; }
