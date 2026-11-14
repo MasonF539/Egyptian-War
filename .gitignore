@@ -3,3 +3,8 @@ dist/
 dist-test/
 *.tgz
 .env
+
+# Sensitive local files
+.env.*
+*.pem
+secrets/

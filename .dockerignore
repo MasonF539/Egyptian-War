@@ -1,0 +1,10 @@
+
+# Exclude sensitive local files at the root and in nested directories.
+.env
+.env.*
+*.pem
+secrets/
+**/.env
+**/.env.*
+**/*.pem
+**/secrets/
