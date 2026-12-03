@@ -222,7 +222,7 @@ export const egyptianWar: GameDefinition & { displayOptions: typeof egyptianWarD
 
 export const egyptianWarManifest: GamePluginManifest = {
   apiVersion: gameHubGameApiVersion,
-  packageVersion: "1.0.1",
+  packageVersion: "1.1.0",
   definition: egyptianWar,
   client: {
     delivery: "embedded",

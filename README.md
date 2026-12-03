@@ -1,5 +1,7 @@
 # Egyptian War for GameHub
 
+Current package release: **1.1.0**, built and tested with Game SDK **1.1.0**.
+
 This repository contains the server-authoritative Egyptian War game plugin
 for GameHub.
 
@@ -59,7 +61,7 @@ failed challenge. Its numeric countdown stays fixed at the right edge inside
 the full-width timer track while the yellow fill passes beneath it, and the
 complete timer scales with the action controls on narrow screens.
 
-The package declares `@masonf539/game-sdk@^1.0.0 || ^1.1.0-beta.0` as a peer dependency so GameHub
+The package declares `@masonf539/game-sdk@^1.0.0` as a peer dependency so GameHub
 and its games share one SDK installation. Once both packages
 are published, GameHub installs an exact Egyptian War version and enables it
 through `gamehub.config.json`. GameHub's `npm run verify:packages` command
